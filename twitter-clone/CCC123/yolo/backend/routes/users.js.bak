@@ -1,0 +1,67 @@
+const express = require("express");
+const router = express.Router();
+const User = require("../models/User");
+const bcrypt = require("bcryptjs");
+
+// Create new user/club/admin
+router.post("/", async (req, res) => {
+  try {
+    const { email, password, role, name, bio, department, year } = req.body;
+
+    if (!email || !password || !role) {
+      return res.status(400).json({ msg: "Email, password and role are required" });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+
+    const newUser = new User({
+      email,
+      passwordHash,
+      role,
+      name,
+      bio,
+      department,
+      year
+    });
+
+    await newUser.save();
+    res.json(newUser);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send("Server error");
+  }
+});
+
+// ✅ Get all users (supports ?role=club)
+router.get("/", async (req, res) => {
+  try {
+    const role = req.query.role;
+    let users;
+
+    if (role) {
+      users = await User.find({ role });
+    } else {
+      users = await User.find();
+    }
+
+    res.json(users);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send("Server error");
+  }
+});
+
+// ✅ ADD THIS NEW ROUTE BELOW ⬇️
+router.get("/by-email/:email", async (req, res) => {
+  try {
+    const user = await User.findOne({ email: req.params.email });
+    if (!user) return res.status(404).json({ msg: "User not found" });
+    res.json(user);
+  } catch (err) {
+    console.error(err.message);
+    res.status(500).send("Server error");
+  }
+});
+
+// Keep this at the end
+module.exports = router;

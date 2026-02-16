@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Connect - College Social Network</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .gradient-bg { background: linear-gradient(135deg, #000000 0%, #1e40af 100%); }
+    .card-bg { background: rgba(30, 64, 175, 0.1); }
+    .blue-btn { background: #3b82f6; }
+    .blue-btn:hover { background: #2563eb; }
+  </style>
+</head>
+<body class="bg-black min-h-screen">
+  <!-- Header -->
+  <header class="gradient-bg text-white shadow-lg sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <button onclick="window.location.href='index.html'" class="text-white hover:text-gray-300">
+          <i class="fas fa-arrow-left text-xl"></i>
+        </button>
+        <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center">
+          <i class="fas fa-graduation-cap text-purple-600 text-xl"></i>
+        </div>
+        <h1 class="text-2xl font-bold">Campus Connect</h1>
+      </div>
+      <div class="flex items-center space-x-6">
+        <div class="flex items-center space-x-2 cursor-pointer" onclick="showProfile()">
+          <i class="fas fa-user-circle text-2xl"></i>
+          <span id="headerUserName" class="font-medium">Your Name</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Layout -->
+  <div class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-4 gap-6">
+    <!-- Sidebar -->
+    <aside class="lg:col-span-1 card-bg rounded-xl shadow-lg p-4">
+      <nav class="space-y-2">
+        <a href="#" onclick="showAllClubs()" 
+   class="nav-item flex justify-center text-gray-400 hover:text-white p-4 rounded-xl hover:bg-gray-700">
+  <i class="fas fa-users text-xl"></i>
+</a>
+
+        <a href="#" onclick="showFeed()" class="nav-item flex justify-center text-white bg-gray-800 p-4 rounded-xl">
+          <i class="fas fa-home text-xl"></i>
+        </a>
+        <a id="createPostNav" href="#" onclick="showCreatePost()" class="nav-item hidden flex justify-center text-gray-400 hover:text-white p-4 rounded-xl hover:bg-gray-700">
+          <i class="fas fa-pen text-xl"></i>
+        </a>
+        <a id="createUserNav" href="#" onclick="showCreateUser()" class="nav-item hidden flex justify-center text-gray-400 hover:text-white p-4 rounded-xl hover:bg-gray-700">
+          <i class="fas fa-user-plus text-xl"></i>
+        </a>
+        <a href="#" onclick="showEvents()" class="nav-item flex justify-center text-gray-400 hover:text-white p-4 rounded-xl hover:bg-gray-700">
+          <i class="fas fa-calendar-alt text-xl"></i>
+        </a>
+        <a href="#" onclick="showComplaints()" class="nav-item flex justify-center text-gray-400 hover:text-white p-4 rounded-xl hover:bg-gray-700">
+          <i class="fas fa-exclamation-triangle text-xl"></i>
+        </a>
+        <a href="#" onclick="showProfile()" class="nav-item flex justify-center text-gray-400 hover:text-white p-4 rounded-xl hover:bg-gray-700">
+          <i class="fas fa-user text-xl"></i>
+        </a>
+        <a href="#" onclick="logout()" class="nav-item flex justify-center text-red-400 p-4 rounded-xl hover:bg-red-600">
+          <i class="fas fa-sign-out-alt text-xl"></i>
+        </a>
+      </nav>
+
+      <!-- Clubs sidebar (students only) -->
+      <div id="clubsSection" class="mt-6 hidden">
+        <h3 class="text-white font-semibold mb-2">Clubs</h3>
+        <div id="clubsList" class="space-y-2"></div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="lg:col-span-3 space-y-6">
+      <!-- Feed -->
+      <section id="feedContent" class="card-bg rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-bold text-white mb-4">Campus Feed</h2>
+        <div id="feed"></div>
+      </section>
+<!-- All Clubs -->
+<section id="allClubsSection" class="hidden card-bg rounded-xl shadow-lg p-6">
+  <h2 class="text-2xl font-bold text-white mb-4">Campus Clubs</h2>
+
+  <!-- Search -->
+  <input id="clubSearch" onkeyup="filterClubs()" 
+         placeholder="🔍 Search clubs..." 
+         class="w-full p-3 mb-4 bg-gray-800 rounded-lg text-white">
+
+  <!-- Clubs List -->
+  <div id="allClubsList" class="space-y-3"></div>
+  
+  
+</section>
+
+
+      <!-- Create Post -->
+      <section id="createPostSection" class="hidden card-bg rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-bold text-white mb-4">Create Post</h2>
+        <textarea id="postContent" class="w-full p-4 bg-gray-800 text-white rounded-lg mb-3" rows="3"></textarea>
+        <div class="flex items-center space-x-4 text-gray-400 mb-3">
+          <label class="cursor-pointer"><i class="fas fa-image"></i><input type="file" id="postImage" class="hidden"></label>
+          <label class="cursor-pointer"><i class="fas fa-file-alt"></i><input type="file" id="postDocument" class="hidden"></label>
+          <button type="button" onclick="addPollOption()" class="hover:text-white"><i class="fas fa-poll"></i></button>
+          <button type="button" onclick="insertEmoji('😊')" class="hover:text-white"><i class="fas fa-smile"></i></button>
+          <input id="postLink" type="url" placeholder="🔗 Add link" class="flex-1 bg-gray-700 p-2 rounded text-sm text-white">
+        </div>
+        <div id="pollOptions" class="space-y-2"></div>
+        <button onclick="createPost()" class="blue-btn px-6 py-2 rounded-lg text-white">Post</button>
+      </section>
+
+      <!-- Create User -->
+      <section id="createUserSection" class="hidden card-bg rounded-xl shadow-lg p-6">
+        <hr class="my-4 border-gray-700">
+
+<h3 class="text-white font-semibold mb-2">Sync from Google Sheet</h3>
+<input id="sheetUrl" 
+       placeholder="https://docs.google.com/spreadsheets/d/e/2PACX-1vQY7WW5zsTfsZHJBhD3BW7gLSzXM2FlcVahRY5LSVxESUhlS21467pr3P5mKr7gZ5P6s6OJzR6o6vcB/pub?output=csv" 
+       class="w-full p-3 bg-gray-800 text-white rounded-lg mb-2">
+
+<button onclick="syncUsers()" class="blue-btn px-6 py-2 rounded-lg text-white">
+  <i class="fas fa-sync-alt mr-2"></i> Sync Now
+</button>
+
+<p id="syncMsg" class="mt-3 text-sm"></p>
+
+        <h2 class="text-xl font-bold text-white mb-4">Create User/Club</h2>
+        <input id="newUserEmail" placeholder="Email" class="w-full p-3 bg-gray-800 text-white rounded-lg mb-2">
+        <input id="newUserPassword" type="password" placeholder="Password" class="w-full p-3 bg-gray-800 text-white rounded-lg mb-2">
+        <select id="newUserRole" class="w-full p-3 bg-gray-800 text-white rounded-lg mb-2">
+          <option value="user">User</option>
+          <option value="club">Club</option>
+          <option value="admin">Admin</option>
+        </select>
+        <button onclick="createUser()" class="blue-btn px-6 py-2 rounded-lg text-white">Create</button>
+        <p id="userMsg" class="mt-3"></p>
+      </section>
+<!-- Club Profile (Final Clean Version) -->
+<section id="clubProfileContent" class="hidden card-bg rounded-xl shadow-lg overflow-hidden">
+  <!-- Club Header -->
+  <div class="gradient-bg text-white p-6 flex items-center space-x-4">
+    <button onclick="showAllClubs()" class="text-white hover:text-gray-300">
+      <i class="fas fa-arrow-left text-2xl"></i>
+    </button>
+    <div class="flex items-center space-x-4">
+      <div id="clubProfileLogo" class="w-16 h-16 rounded-full bg-purple-500 flex items-center justify-center text-white text-2xl font-bold">
+        C
+      </div>
+      <div>
+        <h2 id="clubProfileName" class="text-2xl font-bold">Club Name</h2>
+        <p id="clubProfileEmail" class="text-gray-300 text-sm">@club</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Club Info -->
+  <div class="bg-gray-900 text-white p-6 border-b border-gray-800">
+    <p id="clubProfileBio" class="text-gray-300 mb-3">No bio added yet.</p>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:space-x-6 text-gray-400 text-sm">
+      <span id="clubProfileDepartment"><i class="fas fa-building mr-1"></i> Department: Not set</span>
+      <span id="clubProfileYear"><i class="fas fa-user-graduate mr-1"></i> Year: Not set</span>
+    </div>
+  </div>
+
+  <!-- Posts -->
+  <div class="flex justify-around bg-gray-800 text-gray-400 border-b border-gray-700">
+    <button id="tabPosts" class="flex-1 py-3 border-b-2 border-blue-500 text-blue-400 font-semibold">Posts</button>
+  </div>
+
+  <!-- Club Posts -->
+  <div id="clubPostsTab" class="p-6 space-y-4 bg-black">
+    <div id="clubPosts" class="space-y-4"></div>
+  </div>
+</section>
+
+
+      <!-- Events -->
+      <section id="eventsSection" class="hidden card-bg rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-bold text-white mb-4">Campus Events</h2>\n        <div id="eventsControls" class="mb-4"></div>
+        <div id="events" class="text-gray-400">📅 No events yet</div>
+      </section>
+
+      <!-- Complaints -->
+      <section id="complaintsContent" class="hidden card-bg rounded-xl shadow-lg p-6">
+        <h2 class="text-2xl font-bold text-white mb-6">Student Complaints</h2>
+        <div id="complaintFormWrapper" class="bg-gray-800 border border-gray-600 rounded-xl p-6 mb-6 hidden">
+          <h3 class="text-lg font-semibold text-white mb-4">Submit a New Complaint</h3>
+          <form onsubmit="submitComplaint(event)">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Category</label>
+                <select id="complaintCategory" class="w-full p-3 bg-gray-700 border border-gray-600 text-white rounded-lg">
+                  <option>Facilities</option>
+                  <option>Food Services</option>
+                  <option>Academic</option>
+                  <option>Boys Common Room</option>
+                  <option>Girls Common Room</option>
+                  <option>Library</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Priority</label>
+                <select id="complaintPriority" class="w-full p-3 bg-gray-700 border border-gray-600 text-white rounded-lg">
+                  <option>Low</option>
+                  <option>Medium</option>
+                  <option>High</option>
+                  <option>Urgent</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-4">
+              <label class="block text-sm font-medium text-gray-300 mb-2">Subject</label>
+              <input type="text" id="complaintSubject" class="w-full p-3 bg-gray-700 border border-gray-600 text-white rounded-lg">
+            </div>
+            <div class="mb-4">
+              <label class="block text-sm font-medium text-gray-300 mb-2">Description</label>
+              <textarea id="complaintDescription" rows="4" class="w-full p-3 bg-gray-700 border border-gray-600 text-white rounded-lg"></textarea>
+            </div>
+            <div class="mb-4">
+              <label class="block text-sm font-medium text-gray-300 mb-2">Location (Optional)</label>
+              <input type="text" id="complaintLocation" class="w-full p-3 bg-gray-700 border border-gray-600 text-white rounded-lg">
+            </div>
+            <button type="submit" class="blue-btn text-white px-6 py-3 rounded-lg">Submit Complaint</button>
+          </form>
+        </div>
+        <div class="mb-6">
+          <h3 class="text-lg font-semibold text-white mb-4">My Complaints</h3>
+          <div id="myComplaints" class="space-y-4 text-gray-400">No complaints submitted yet</div>
+        </div>
+      </section>
+
+      <!-- Profile -->
+      <section id="profileContent" class="hidden">
+        <div class="card-bg rounded-xl shadow-lg overflow-hidden mb-6">
+          <div class="gradient-bg text-white p-8 flex items-center space-x-6">
+            <img id="profileImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='40' fill='%23ffffff'/%3E%3Ctext x='40' y='50' text-anchor='middle' fill='%236366f1' font-family='Arial' font-size='32' font-weight='bold'%3EJS%3C/text%3E%3C/svg%3E" class="w-20 h-20 rounded-full border-4 border-white">
+            <div>
+              <h2 id="profileName" class="text-3xl font-bold">Your Name</h2>
+              <p id="profileEmail" class="text-lg opacity-90 text-white">Not set</p>
+              <p id="profileDepartment" class="opacity-80">Department • Year</p>
+            </div>
+          </div>
+          <div class="p-6">
+            <div class="flex items-center justify-between mb-6">
+              <h3 class="text-xl font-semibold text-white">Profile Information</h3>
+              <button onclick="editProfile()" class="blue-btn text-white px-4 py-2 rounded-lg"><i class="fas fa-edit mr-2"></i>Edit Profile</button>
+            <button onclick="openChangePassword()" class="blue-btn text-white px-4 py-2 rounded-lg">
+  <i class="fas fa-lock mr-2"></i>Change Password
+</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div><label class="block text-sm font-medium text-gray-300">Department</label><p id="profileDepartmentDetail" class="text-white">Not set</p></div>
+              <div><label class="block text-sm font-medium text-gray-300">Year</label><p id="profileYear" class="text-white">Not set</p></div>
+              <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-300">Bio</label><p id="profileBio" class="text-white">No bio added yet.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 🔒 Change Password Modal -->
+<div id="changePasswordModal" class="fixed inset-0 hidden z-50 flex items-center justify-center p-4 bg-black/50">
+  <div class="card-bg rounded-xl shadow-2xl max-w-md w-full p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-xl font-semibold text-white">Change Password</h3>
+      <button onclick="closeChangePassword()" class="text-gray-400 hover:text-white">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <form onsubmit="changePassword(event)">
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm text-gray-300">Current Password</label>
+          <input id="currentPassword" type="password" class="w-full p-3 bg-gray-800 border border-gray-600 text-white rounded-lg" required>
+        </div>
+        <div>
+          <label class="block text-sm text-gray-300">New Password</label>
+          <input id="newPassword" type="password" class="w-full p-3 bg-gray-800 border border-gray-600 text-white rounded-lg" required minlength="6">
+        </div>
+        <div>
+          <label class="block text-sm text-gray-300">Confirm New Password</label>
+          <input id="confirmPassword" type="password" class="w-full p-3 bg-gray-800 border border-gray-600 text-white rounded-lg" required>
+        </div>
+      </div>
+
+      <div class="flex justify-end space-x-4 mt-6">
+        <button type="button" onclick="closeChangePassword()" class="px-4 py-2 text-gray-400 hover:text-white">Cancel</button>
+        <button type="submit" class="blue-btn text-white px-6 py-2 rounded-lg">Update Password</button>
+      </div>
+    </form>
+  </div>
+</div>
+  <!-- Edit Profile Modal -->
+  <div id="editProfileModal" class="fixed inset-0 hidden z-50 flex items-center justify-center p-4 bg-black/50">
+    <div class="card-bg rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+      <div class="p-6 border-b border-gray-600 flex justify-between items-center">
+        <h3 class="text-xl font-semibold text-white">Edit Profile</h3>
+        <button onclick="closeEditProfile()" class="text-gray-400 hover:text-white"><i class="fas fa-times text-xl"></i></button>
+      </div>
+      <form onsubmit="saveProfile(event)" class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div><label class="block text-sm text-gray-300">Full Name</label><input id="editName" class="w-full p-3 bg-gray-800 border border-gray-600 text-white rounded-lg"></div>
+          <div><label class="block text-sm text-gray-300">Email</label><input id="editEmail" class="w-full p-3 bg-gray-800 border border-gray-600 text-white rounded-lg"></div>
+          <div><label class="block text-sm text-gray-300">Department</label>
+            <select id="editDepartment" class="w-full p-3 bg-gray-800 border border-gray-600 text-white rounded-lg">
+              <option>Computer Engineering</option><option>Information Technology</option><option>Civil Engineering</option>
+              <option>Mechanical Engineering</option><option>CSE AI/ML</option><option>CSE Data Science</option>
+            </select>
+          </div>
+          <div><label class="block text-sm text-gray-300">Year</label>
+            <select id="editYear" class="w-full p-3 bg-gray-800 border border-gray-600 text-white rounded-lg">
+              <option>First Year</option><option>Second Year</option><option>Third Year</option><option>Fourth Year</option>
+            </select>
+          </div>
+          <div class="md:col-span-2"><label class="block text-sm text-gray-300">Bio</label>
+            <textarea id="editBio" class="w-full p-3 bg-gray-800 border border-gray-600 text-white rounded-lg"></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end space-x-4 mt-6">
+          <button type="button" onclick="closeEditProfile()" class="px-4 py-2 text-gray-400 hover:text-white">Cancel</button>
+          <button type="submit" class="blue-btn text-white px-6 py-2 rounded-lg">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<script>
+  // Role & Email
+  const role = localStorage.getItem("userRole");
+  const email = localStorage.getItem("userEmail");
+  const currentUser = email || "student@campus.com";
+
+  if (role === "admin" || role === "club") document.getElementById("createPostNav").classList.remove("hidden");
+  if (role === "admin") document.getElementById("createUserNav").classList.remove("hidden");
+  if (role === "user") {
+    document.getElementById("complaintFormWrapper").classList.remove("hidden");
+    document.getElementById("clubsSection").classList.remove("hidden");
+  }
+
+  // ✅ Display user's name in the header if available
+(async () => {
+  const email = localStorage.getItem("userEmail");
+  let name = localStorage.getItem("userName");
+
+  if (!name && email) {
+    try {
+      const res = await fetch(`http://localhost:5000/api/users/by-email/${email}`);
+      const user = await res.json();
+      if (user && user.name) {
+        name = user.name;
+        localStorage.setItem("userName", name);
+      } else {
+        name = email.split("@")[0]; // fallback to first part of email
+      }
+    } catch (err) {
+      console.error("Error fetching user name:", err);
+      name = email.split("@")[0];
+    }
+  }
+
+  document.getElementById("headerUserName").textContent = name || "User";
+})();
+
+
+  async function viewClubPosts(email) {
+  hideAll();
+  document.getElementById("clubProfileContent").classList.remove("hidden");
+
+  // ✅ Fetch all users once and find the matching club by email
+  try {
+    const res = await fetch("http://localhost:5000/api/users");
+    const users = await res.json();
+    const club = users.find(u => u.email === email);
+
+    if (club) {
+      const initials = (club.name || "C").substring(0, 2).toUpperCase();
+      document.getElementById("clubProfileLogo").textContent = initials;
+      document.getElementById("clubProfileName").textContent = club.name || "Club";
+      document.getElementById("clubProfileEmail").textContent = "@" + (club.email?.split("@")[0] || "club");
+      document.getElementById("clubProfileBio").textContent = club.bio || "No bio added yet.";
+      document.getElementById("clubProfileDepartment").innerHTML =
+        `<i class="fas fa-building mr-1"></i> Department: ${club.department || "Not set"}`;
+      document.getElementById("clubProfileYear").innerHTML =
+        `<i class="fas fa-user-graduate mr-1"></i> Year: ${club.year || "Not set"}`;
+    } else {
+      document.getElementById("clubProfileBio").textContent = "⚠️ Club info not found.";
+    }
+  } catch (err) {
+    console.error("Error loading club info:", err);
+    document.getElementById("clubProfileBio").textContent = "⚠️ Error loading info";
+  }
+
+  // ✅ Load club posts
+  try {
+    const res = await fetch("http://localhost:5000/api/posts?authorEmail=" + email);
+    const posts = await res.json();
+
+    document.getElementById("clubPosts").innerHTML = posts.length
+      ? posts.map(p => `
+        <div class="bg-gray-800 p-4 rounded-lg text-white">
+          <div class="flex items-center mb-2 space-x-3">
+            <div class="w-10 h-10 bg-purple-600 flex items-center justify-center rounded-full text-sm font-bold">
+              ${(p.author || "C").substring(0, 2).toUpperCase()}
+            </div>
+            <div>
+              <p class="font-semibold">${p.author}</p>
+              <p class="text-gray-400 text-xs">${new Date(p.createdAt).toLocaleString()}</p>
+            </div>
+          </div>
+          <p>${p.content || ""}</p>
+          ${p.link ? `<a href="${p.link}" target="_blank" class="text-blue-400 underline">${p.link}</a>` : ""}
+          ${p.image ? `<div class="mt-3"><img src="http://localhost:5000/uploads/${p.image}" class="rounded-lg max-h-64 object-contain"></div>` : ""}
+          ${p.document ? `<div class="mt-3"><a href="http://localhost:5000/uploads/${p.document}" target="_blank" class="text-green-400 underline"><i class="fas fa-file-alt"></i> View Document</a></div>` : ""}
+          <div class="flex space-x-6 mt-3 text-gray-400">
+  <button onclick="likeClubPost('${p._id}', '${email}')" class="hover:text-red-400 transition">
+    <i class="fas fa-heart"></i> ${p.likes ? p.likes.length : 0}
+  </button>
+  <button onclick="toggleClubComments('${p._id}')" class="hover:text-blue-400 transition">
+    <i class="fas fa-comment"></i> ${p.comments ? p.comments.length : 0}
+  </button>
+</div>
+
+<div id="clubComments-${p._id}" class="hidden mt-3 space-y-2">
+  ${(p.comments || []).map(c => `
+    <div class="bg-gray-700 p-2 rounded"><strong>${c.user}</strong>: ${c.text}</div>
+  `).join("")}
+  <input id="clubNewComment-${p._id}" placeholder="Write a comment..." class="w-full p-2 bg-gray-700 rounded text-white">
+  <button onclick="addClubComment('${p._id}', '${email}')" class="blue-btn text-white px-3 py-1 rounded mt-1">Comment</button>
+</div>
+
+        </div>
+      `).join("")
+      : "<p class='text-gray-400'>No posts yet</p>";
+  } catch {
+    document.getElementById("clubPosts").innerHTML = "<p class='text-gray-400'>⚠️ Cannot load posts</p>";
+  }
+}
+
+
+
+//createUser
+async function createUser() {
+  const email = document.getElementById("newUserEmail").value.trim();
+  const password = document.getElementById("newUserPassword").value.trim();
+  const role = document.getElementById("newUserRole").value;
+
+  if (!email || !password) {
+    document.getElementById("userMsg").textContent = "⚠️ Enter email and password";
+    document.getElementById("userMsg").style.color = "red";
+    return;
+  }
+
+  try {
+    const res = await fetch("http://localhost:5000/api/users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, role })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      document.getElementById("userMsg").textContent = "❌ " + (data.msg || "Failed to create user");
+      document.getElementById("userMsg").style.color = "red";
+      return;
+    }
+
+    document.getElementById("userMsg").textContent = "✅ User created successfully!";
+    document.getElementById("userMsg").style.color = "lightgreen";
+
+    // Reset inputs
+    setTimeout(() => {
+      document.getElementById("newUserEmail").value = "";
+      document.getElementById("newUserPassword").value = "";
+      document.getElementById("userMsg").textContent = "";
+    }, 2000);
+  } catch (err) {
+    document.getElementById("userMsg").textContent = "❌ Server error";
+    document.getElementById("userMsg").style.color = "red";
+  }
+}
+async function syncUsers() {
+  const url = document.getElementById("sheetUrl").value.trim();
+  const msg = document.getElementById("syncMsg");
+
+  if (!url) {
+    msg.textContent = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQY7WW5zsTfsZHJBhD3BW7gLSzXM2FlcVahRY5LSVxESUhlS21467pr3P5mKr7gZ5P6s6OJzR6o6vcB/pub?output=csv";
+    msg.style.color = "red";
+    return;
+  }
+
+  try {
+    const res = await fetch("http://localhost:5000/api/users/sync-sheet", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sheetUrl: url }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.msg || "Failed to sync users");
+
+    msg.textContent = "✅ " + data.msg;
+    msg.style.color = "lightgreen";
+  } catch (err) {
+    msg.textContent = "❌ Error: " + err.message;
+    msg.style.color = "red";
+  }
+}
+
+  // Create Post extras
+  let pollCount=0;
+  function addPollOption(){ if(pollCount<4){pollCount++; document.getElementById("pollOptions").innerHTML+=`<input id="poll-${pollCount}" placeholder="Poll option ${pollCount}" class="w-full p-2 bg-gray-700 rounded text-white">`; } }
+  function insertEmoji(emo){ document.getElementById("postContent").value+=emo; }
+
+
+async function createPost() {
+  const content = document.getElementById("postContent").value;
+  const link = document.getElementById("postLink").value;
+  const imageFile = document.getElementById("postImage").files[0];
+  const docFile = document.getElementById("postDocument").files[0];
+
+  let poll = [];
+  for (let i = 1; i <= pollCount; i++) {
+    const v = document.getElementById("poll-" + i).value;
+    if (v) poll.push({ text: v, votes: 0, voters: [] });
+  }
+
+  const formData = new FormData();
+  formData.append("author", currentUser);
+  formData.append("role", role);
+  formData.append("content", content);
+  formData.append("link", link);
+  formData.append("poll", JSON.stringify(poll));
+  if (imageFile) formData.append("image", imageFile);
+  if (docFile) formData.append("document", docFile);
+
+  await fetch("http://localhost:5000/api/posts", {
+    method: "POST",
+    body: formData
+  });
+
+  document.getElementById("postContent").value = "";
+  document.getElementById("postLink").value = "";
+  document.getElementById("postImage").value = "";
+  document.getElementById("postDocument").value = "";
+  document.getElementById("pollOptions").innerHTML = "";
+  pollCount = 0;
+
+  loadFeed();
+}
+
+
+  // Feed with likes, comments, polls
+ async function loadFeed(query="") {
+  try {
+    const res = await fetch("http://localhost:5000/api/posts" + query);
+    const posts = await res.json();
+    document.getElementById("feed").innerHTML = posts.map(p => `
+  <div class="bg-gray-800 p-4 rounded mb-3 text-white">
+    <strong>${p.author || p.authorEmail?.split("@")[0] || "Unknown"} (${p.role})</strong>
+    <p class="mt-1">${p.content || ""}</p>
+
+
+        ${p.link ? `<a href="${p.link}" target="_blank" class="text-blue-400 underline">${p.link}</a>` : ""}
+
+        ${p.image ? `<div class="mt-3"><img src="http://localhost:5000/uploads/${p.image}" class="rounded-lg max-h-64 object-contain"></div>` : ""}
+
+        ${p.document ? `<div class="mt-3"><a href="http://localhost:5000/uploads/${p.document}" target="_blank" class="text-green-400 underline"><i class="fas fa-file-alt"></i> View Document</a></div>` : ""}
+
+        ${p.poll && p.poll.length ? `
+          <div class="mt-3">
+            ${p.poll.map((opt,i)=>`
+              <button onclick="votePoll('${p._id}',${i})" class="w-full bg-gray-700 p-2 rounded text-left hover:bg-gray-600">
+                ${opt.text} - ${opt.votes} votes
+              </button>
+            `).join("")}
+          </div>` : ""}
+
+        <div class="flex space-x-4 mt-3 text-gray-400">
+          <div class="flex space-x-4 mt-3 text-gray-400">
+  <button onclick="likePost('${p._id}')">
+    <i class="fas fa-heart"></i> ${p.likes?.length || 0}
+  </button>
+  <button onclick="toggleComments('${p._id}')">
+    <i class="fas fa-comment"></i> ${p.comments?.length || 0}
+  </button>
+
+  ${
+    // Show delete button if:
+    // 1. user is admin, OR
+    // 2. the post was made by this same club/admin (matches email)
+    (role === "admin" || 
+     (role === "club" && p.authorEmail === localStorage.getItem("userEmail")))
+      ? `<button onclick="deletePost('${p._id}')" class="text-red-400 hover:text-red-600">
+           <i class="fas fa-trash"></i>
+         </button>`
+      : ""
+  }
+</div>
+
+        </div>
+
+        <div id="comments-${p._id}" class="hidden mt-3 space-y-2">
+          ${(p.comments || []).map(c=>`
+            <div class="bg-gray-700 p-2 rounded"><strong>${c.user}</strong>: ${c.text}</div>
+          `).join("")}
+          <input id="newComment-${p._id}" placeholder="Write a comment..." class="w-full p-2 bg-gray-700 rounded text-white">
+          <button onclick="addComment('${p._id}')" class="blue-btn text-white px-3 py-1 rounded mt-1">Comment</button>
+        </div>
+      </div>
+    `).join("");
+  } catch {
+    document.getElementById("feed").innerHTML = "<p class='text-gray-400'>⚠️ Feed unavailable</p>";
+  }
+}
+
+
+  // ❤️ Like / Unlike a post
+async function likePost(id) {
+  await fetch(`http://localhost:5000/api/posts/${id}/like`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ user: currentUser }),
+  });
+  loadFeed();
+}
+
+
+  function toggleComments(id){ document.getElementById("comments-"+id).classList.toggle("hidden"); }
+async function addComment(id) {
+  const text = document.getElementById("newComment-" + id).value;
+  if (!text) return;
+  await fetch(`http://localhost:5000/api/posts/${id}/comment`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ user: currentUser, text }),
+  });
+  loadFeed();
+}
+  // 🗳️ Vote on poll
+async function votePoll(id, idx) {
+  try {
+    const res = await fetch(`http://localhost:5000/api/posts/${id}/vote`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        index: idx,
+        user: localStorage.getItem("userEmail")
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      alert(data.msg || "You already voted!");
+      return;
+    }
+
+    loadFeed(); // refresh to show updated votes
+  } catch (err) {
+    console.error("Error voting on poll:", err);
+  }
+}
+async function deletePost(id) {
+  if (!confirm("🗑️ Are you sure you want to delete this post?")) return;
+  try {
+    const res = await fetch(`http://localhost:5000/api/posts/${id}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        requester: localStorage.getItem("userEmail"),
+        requesterRole: localStorage.getItem("userRole")
+      })
+    });
+    if (!res.ok) throw new Error("Failed to delete post");
+    loadFeed(); // refresh feed after delete
+  } catch (err) {
+    console.error("Error deleting post:", err);
+    alert("❌ Failed to delete post");
+  }
+}
+
+  // Navigation
+ function hideAll() {
+  ["feedContent","createPostSection","createUserSection","eventsSection",
+   "complaintsContent","profileContent","clubProfileContent","allClubsSection"]
+    .forEach(id => document.getElementById(id).classList.add("hidden"));
+}
+
+
+  function showFeed() { hideAll(); document.getElementById("feedContent").classList.remove("hidden"); loadFeed(); }
+  function showCreatePost() { hideAll(); document.getElementById("createPostSection").classList.remove("hidden"); }
+  function showCreateUser() { hideAll(); document.getElementById("createUserSection").classList.remove("hidden"); }
+  function showEvents() { hideAll(); document.getElementById("eventsSection").classList.remove("hidden"); loadEvents();}
+  function showComplaints() { hideAll(); document.getElementById("complaintsContent").classList.remove("hidden"); loadComplaints(); }
+  function showProfile() { hideAll(); document.getElementById("profileContent").classList.remove("hidden"); loadProfile(); }
+  function logout() { localStorage.clear(); window.location.href = "login.html"; }
+
+  // Profile helpers
+  let userProfile = {
+    name: localStorage.getItem("userName") || "Your Name",
+    email: localStorage.getItem("userEmail") || "Not set",
+    department: localStorage.getItem("userDept") || "Not set",
+    year: localStorage.getItem("userYear") || "Not set",
+    bio: localStorage.getItem("userBio") || "No bio added yet."
+  };
+  async function loadProfile() {
+  const email = localStorage.getItem("userEmail");
+  if (!email) return;
+
+  try {
+    const res = await fetch(`http://localhost:5000/api/users/by-email/${email}`);
+    const user = await res.json();
+
+    if (!res.ok || !user) throw new Error("User not found");
+// 🔒 Open/Close Change Password Modal
+function openChangePassword() {
+  document.getElementById("changePasswordModal").classList.remove("hidden");
+}
+
+function closeChangePassword() {
+  document.getElementById("changePasswordModal").classList.add("hidden");
+  document.getElementById("currentPassword").value = "";
+  document.getElementById("newPassword").value = "";
+  document.getElementById("confirmPassword").value = "";
+}
+
+// 🔑 Handle Password Change
+async function changePassword(e) {
+  e.preventDefault();
+
+  const currentPassword = document.getElementById("currentPassword").value.trim();
+  const newPassword = document.getElementById("newPassword").value.trim();
+  const confirmPassword = document.getElementById("confirmPassword").value.trim();
+  const email = localStorage.getItem("userEmail");
+
+  if (newPassword !== confirmPassword) {
+    alert("⚠️ New passwords do not match!");
+    return;
+  }
+
+  try {
+    const res = await fetch(`http://localhost:5000/api/users/change-password/${email}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.msg || "Failed to change password");
+
+    alert("✅ Password changed successfully!");
+    closeChangePassword();
+  } catch (err) {
+    console.error("Error changing password:", err);
+    alert("❌ " + (err.message || "Failed to change password"));
+  }
+}
+
+    // Update UI
+    document.getElementById("profileName").textContent = user.name || "Your Name";
+    document.getElementById("profileEmail").textContent = user.email;
+    document.getElementById("profileDepartment").textContent = `${user.department || "Not set"} • ${user.year || "Not set"}`;
+    document.getElementById("profileDepartmentDetail").textContent = user.department || "Not set";
+    document.getElementById("profileYear").textContent = user.year || "Not set";
+    document.getElementById("profileBio").textContent = user.bio || "No bio added yet.";
+
+    // Cache to localStorage
+    localStorage.setItem("userName", user.name || "Your Name");
+    localStorage.setItem("userDept", user.department || "Not set");
+    localStorage.setItem("userYear", user.year || "Not set");
+    localStorage.setItem("userBio", user.bio || "No bio added yet.");
+
+    userProfile = {
+      name: user.name || "Your Name",
+      email: user.email,
+      department: user.department || "Not set",
+      year: user.year || "Not set",
+      bio: user.bio || "No bio added yet.",
+    };
+
+  } catch (err) {
+    console.error("Error loading profile:", err);
+  }
+}
+  function editProfile() {
+    document.getElementById("editName").value = userProfile.name;
+    document.getElementById("editEmail").value = userProfile.email;
+    document.getElementById("editDepartment").value = userProfile.department;
+    document.getElementById("editYear").value = userProfile.year;
+    document.getElementById("editBio").value = userProfile.bio;
+    document.getElementById("editProfileModal").classList.remove("hidden");
+  }
+  function closeEditProfile() { document.getElementById("editProfileModal").classList.add("hidden"); }
+  async function saveProfile(e) {
+  e.preventDefault();
+
+  const email = document.getElementById("editEmail").value.trim();
+  const updates = {
+    name: document.getElementById("editName").value.trim(),
+    bio: document.getElementById("editBio").value.trim(),
+    department: document.getElementById("editDepartment").value.trim(),
+    year: document.getElementById("editYear").value.trim(),
+  };
+
+  try {
+    const res = await fetch(`http://localhost:5000/api/users/by-email/${email}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(updates),
+    });
+
+    const updatedUser = await res.json();
+    if (!res.ok) throw new Error(updatedUser.msg || "Failed to update");
+
+    // Update UI instantly
+    alert("✅ Profile updated successfully!");
+    closeEditProfile();
+    await loadProfile(); // reload latest info from DB
+  } catch (err) {
+    console.error("Error updating profile:", err);
+    alert("❌ Error updating profile");
+  }
+}
+
+  // Complaints
+  async function submitComplaint(e) {
+    e.preventDefault();
+    const category = document.getElementById("complaintCategory").value;
+    const priority = document.getElementById("complaintPriority").value;
+    const subject = document.getElementById("complaintSubject").value;
+    const description = document.getElementById("complaintDescription").value;
+    const location = document.getElementById("complaintLocation").value;
+    if (!subject || !description) return alert("⚠️ Fill subject & description");
+    await fetch("http://localhost:5000/api/complaints", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, role, category, priority, subject, description, location })
+    });
+    loadComplaints(); e.target.reset();
+  }
+ async function loadComplaints() {
+  try {
+    let url = "http://localhost:5000/api/complaints";
+
+    // If role is student, only load their complaints
+    if (role === "user") {
+      url += "?email=" + email;
+    }
+
+    const res = await fetch(url);
+    const complaints = await res.json();
+
+    if (!complaints.length) {
+      document.getElementById("myComplaints").innerHTML =
+        "<p class='text-gray-400'>No complaints submitted yet</p>";
+      return;
+    }
+
+    document.getElementById("myComplaints").innerHTML = complaints.map(c => `
+      <div class="border border-gray-600 rounded-xl p-4">
+        <div class="flex justify-between mb-3">
+          <span class="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">${c.category}</span>
+          <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">${c.status || "Submitted"}</span>
+        </div>
+        <h4 class="font-semibold text-white">${c.subject}</h4>
+        <p class="text-gray-300">${c.description}</p>
+        ${c.location ? `<p class="text-gray-400 text-xs">📍 ${c.location}</p>` : ""}
+        <p class="text-gray-400 text-xs">👤 ${c.email}</p>
+        <div class="text-xs text-gray-500">${new Date(c.createdAt).toLocaleString()}</div>
+      </div>
+    `).join("");
+  } catch {
+    document.getElementById("myComplaints").innerHTML =
+      "<p class='text-gray-400'>⚠️ Cannot load complaints</p>";
+  }
+}
+
+
+  // Init
+  if(role==="user") loadClubs();
+  loadFeed();
+  loadProfile();
+  let clubs = [];
+  // 🧩 Fix: Load clubs for student sidebar
+async function loadClubs() {
+  try {
+    const res = await fetch("http://localhost:5000/api/users?role=club");
+    const clubs = await res.json();
+
+    if (!res.ok) throw new Error("Failed to fetch clubs");
+
+    // Sidebar clubs section
+    document.getElementById("clubsList").innerHTML = clubs.length
+      ? clubs.map(c => `
+          <div class="bg-gray-800 p-3 rounded cursor-pointer hover:bg-gray-700"
+               onclick="viewClubPosts('${c.email}')">
+            <p class="text-white font-semibold">${c.name || "Club"}</p>
+            <p class="text-gray-400 text-xs">${c.email}</p>
+          </div>
+        `).join("")
+      : "<p class='text-gray-400 text-sm'>No clubs available</p>";
+
+  } catch (err) {
+    console.error("❌ Error loading clubs:", err);
+    document.getElementById("clubsList").innerHTML =
+      "<p class='text-gray-400 text-sm'>⚠️ Cannot load clubs</p>";
+  }
+}
+
+async function loadAllClubs() {
+  try {
+    const res = await fetch("http://localhost:5000/api/users?role=club");
+    clubs = await res.json();
+    renderClubs(clubs);
+  } catch {
+    document.getElementById("allClubsList").innerHTML = "<p class='text-gray-400'>⚠️ Cannot load clubs</p>";
+  }
+}
+
+function renderClubs(list) {
+  document.getElementById("allClubsList").innerHTML = list.map(c => `
+    <div class="bg-gray-800 p-4 rounded flex justify-between items-center cursor-pointer"
+         onclick="viewClubPosts('${c.email}')">
+      <div>
+        <p class="text-white font-semibold">${c.name || "Club"}</p>
+        <p class="text-gray-400 text-sm">${c.email}</p>
+      </div>
+    </div>
+  `).join("");
+}
+
+function filterClubs() {
+  const query = document.getElementById("clubSearch").value.toLowerCase();
+  const filtered = clubs.filter(c => 
+    (c.name || "").toLowerCase().includes(query) || 
+    (c.email || "").toLowerCase().includes(query)
+  );
+  renderClubs(filtered);
+}
+
+function showAllClubs() {
+  hideAll();
+  document.getElementById("allClubsSection").classList.remove("hidden");
+  loadAllClubs();
+}
+// ❤️ Like a post from club profile view
+async function likeClubPost(id, clubEmail) {
+  try {
+    await fetch(`http://localhost:5000/api/posts/${id}/like`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user: currentUser }),
+    });
+    viewClubPosts(clubEmail); // Reload to update like count
+  } catch (err) {
+    console.error("Error liking post:", err);
+  }
+}
+
+// 💬 Toggle comment visibility for club posts
+function toggleClubComments(id) {
+  document.getElementById(`clubComments-${id}`).classList.toggle("hidden");
+}
+
+// 💭 Add a new comment from club profile
+async function addClubComment(id, clubEmail) {
+  const input = document.getElementById(`clubNewComment-${id}`);
+  const text = input.value.trim();
+  if (!text) return;
+
+  try {
+    await fetch(`http://localhost:5000/api/posts/${id}/comment`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user: currentUser, text }),
+    });
+    input.value = "";
+    viewClubPosts(clubEmail); // Reload comments
+  } catch (err) {
+    console.error("Error adding comment:", err);
+  }
+}
+
+// 🧠 Load user data first, THEN load events
+window.addEventListener("DOMContentLoaded", () => {
+  setTimeout(() => {
+    const role = localStorage.getItem("userRole");
+    const email = localStorage.getItem("userEmail");
+
+    if (role && email) {
+      console.log("Loading events for:", email, role);
+      loadEvents(); // Now it has user data ready
+    } else {
+      console.warn("User not found in localStorage");
+    }
+  }, 300); // short delay to ensure localStorage is ready
+});
+
+async function loadEvents() {
+  try {
+    const res = await fetch("http://localhost:5000/api/events");
+    const events = await res.json();
+
+    if (!events || events.length === 0) {
+      document.getElementById("events").innerHTML =
+        `<p class="text-gray-400">📅 No events yet</p>`;
+      return;
+    }
+
+    const role = localStorage.getItem("userRole");
+    const userEmail = localStorage.getItem("userEmail");
+
+    document.getElementById("events").innerHTML = events.map(ev => `
+      <div class="bg-gray-800 text-white p-4 rounded-lg mb-3 shadow flex justify-between items-start">
+        <div>
+          <h3 class="font-bold text-lg">${ev.title}</h3>
+          <p class="text-gray-400 text-sm">
+            ${ev.date || ""} ${ev.time || ""} ${ev.location ? " • " + ev.location : ""}
+          </p>
+          <p class="mt-2 text-gray-300">${ev.description || ""}</p>
+          <p class="text-xs text-gray-500 mt-1">
+            Created by: ${ev.createdBy || "Unknown"} (${ev.role || "N/A"})
+          </p>
+        </div>
+        ${
+          (role === "admin" || role === "club") && ev.createdBy === userEmail
+            ? `
+              <div class="flex space-x-3 ml-4">
+                <button onclick="openEditEvent('${ev._id}')" class="text-yellow-400 hover:text-yellow-200">
+                  <i class="fas fa-edit"></i>
+                </button>
+                <button onclick="deleteEvent('${ev._id}')" class="text-red-400 hover:text-red-600">
+                  <i class="fas fa-trash"></i>
+                </button>
+              </div>`
+            : ""
+        }
+      </div>
+    `).join("");
+  } catch (err) {
+    console.error("Error loading events:", err);
+    document.getElementById("events").innerHTML =
+      "<p class='text-gray-400'>⚠️ Error loading events</p>";
+  }
+}
+
+
+function openAddEvent() {
+  document.getElementById('eventModalTitle').textContent = 'Add Event';
+  document.getElementById('eventForm').dataset.editId = '';
+  document.getElementById('eventTitle').value = '';
+  document.getElementById('eventDate').value = '';
+  document.getElementById('eventTime').value = '';
+  document.getElementById('eventLocation').value = '';
+  document.getElementById('eventDescription').value = '';
+  document.getElementById('eventModal').classList.remove('hidden');
+}
+
+function openEditEvent(id) {
+  fetch('http://localhost:5000/api/events').then(r=>r.json()).then(events=>{
+    const ev = events.find(x=>x._id===id);
+    if (!ev) return alert('Event not found');
+    document.getElementById('eventModalTitle').textContent = 'Edit Event';
+    document.getElementById('eventForm').dataset.editId = id;
+    document.getElementById('eventTitle').value = ev.title || '';
+    document.getElementById('eventDate').value = ev.date || '';
+    document.getElementById('eventTime').value = ev.time || '';
+    document.getElementById('eventLocation').value = ev.location || '';
+    document.getElementById('eventDescription').value = ev.description || '';
+    document.getElementById('eventModal').classList.remove('hidden');
+  }).catch(()=>alert('Error loading event'));
+}
+
+function closeEventModal() { document.getElementById('eventModal').classList.add('hidden'); }
+
+async function saveEvent(e) {
+  e.preventDefault();
+  const editId = document.getElementById('eventForm').dataset.editId;
+  const payload = {
+    title: document.getElementById('eventTitle').value.trim(),
+    description: document.getElementById('eventDescription').value.trim(),
+    date: document.getElementById('eventDate').value,
+    time: document.getElementById('eventTime').value,
+    location: document.getElementById('eventLocation').value,
+  };
+  try {
+    if (!payload.title) return alert('Title required');
+    const userEmail = localStorage.getItem('userEmail');
+    const userRole = localStorage.getItem('userRole');
+
+    if (editId) {
+      const res = await fetch('http://localhost:5000/api/events/' + editId, {
+        method: 'PUT',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ ...payload, requester: userEmail, requesterRole: userRole })
+      });
+      if (!res.ok) throw new Error('Update failed');
+      alert('Event updated');
+    } else {
+      const res = await fetch('http://localhost:5000/api/events', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ ...payload, createdBy: userEmail, role: userRole })
+      });
+      if (!res.ok) throw new Error('Create failed');
+      alert('Event created');
+    }
+
+    closeEventModal();
+    loadEvents();
+  } catch (err) {
+    console.error('Error saving event', err);
+    alert('Error saving event');
+  }
+}
+
+async function deleteEvent(id) {
+  if (!confirm('Delete this event?')) return;
+  try {
+    const userEmail = localStorage.getItem('userEmail');
+    const userRole = localStorage.getItem('userRole');
+    const res = await fetch('http://localhost:5000/api/events/' + id, {
+      method: 'DELETE',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ requester: userEmail, requesterRole: userRole })
+    });
+    if (!res.ok) throw new Error('Delete failed');
+    alert('Event deleted');
+    loadEvents();
+  } catch (err) {
+    console.error('Error deleting event', err);
+    alert('Error deleting event');
+  }
+}
+
+(function attachEventControls(){
+  const roleVal = localStorage.getItem('userRole');
+  if (roleVal==='admin' || roleVal==='club') {
+    const ctrl = document.getElementById('eventsControls');
+    if (ctrl) ctrl.innerHTML = `<button onclick="openAddEvent()" class="blue-btn px-4 py-2 rounded-lg text-white"><i class="fas fa-plus mr-2"></i> Add Event</button>`;
+  }
+})();
+
+</script>
+
+<!-- Event Modal -->
+<div id="eventModal" class="fixed inset-0 hidden z-50 flex items-center justify-center p-4 bg-black/50">
+  <div class="card-bg rounded-xl shadow-2xl max-w-2xl w-full p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h3 id="eventModalTitle" class="text-xl font-semibold text-white">Add Event</h3>
+      <button onclick="closeEventModal()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+    </div>
+    <form id="eventForm" onsubmit="saveEvent(event)">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div><label class="block text-sm text-gray-300">Title</label><input id="eventTitle" required class="w-full p-3 bg-gray-800 border border-gray-600 text-white rounded-lg"></div>
+        <div><label class="block text-sm text-gray-300">Date</label><input id="eventDate" type="date" required class="w-full p-3 bg-gray-800 border border-gray-600 text-white rounded-lg"></div>
+        <div><label class="block text-sm text-gray-300">Time</label><input id="eventTime" type="time" class="w-full p-3 bg-gray-800 border border-gray-600 text-white rounded-lg"></div>
+        <div><label class="block text-sm text-gray-300">Location</label><input id="eventLocation" class="w-full p-3 bg-gray-800 border border-gray-600 text-white rounded-lg"></div>
+        <div class="md:col-span-2"><label class="block text-sm text-gray-300">Description</label><textarea id="eventDescription" class="w-full p-3 bg-gray-800 border border-gray-600 text-white rounded-lg"></textarea></div>
+      </div>
+      <div class="flex justify-end space-x-4 mt-6">
+        <button type="button" onclick="closeEventModal()" class="px-4 py-2 text-gray-400 hover:text-white">Cancel</button>
+        <button type="submit" class="blue-btn text-white px-6 py-2 rounded-lg">Save Event</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- 🔒 Change Password Modal -->
+<div id="changePasswordModal" class="fixed inset-0 hidden z-50 flex items-center justify-center p-4 bg-black/50">
+  <div class="card-bg rounded-xl shadow-2xl max-w-md w-full p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="text-xl font-semibold text-white">Change Password</h3>
+      <button onclick="closeChangePassword()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+    </div>
+    <form onsubmit="changePassword(event)">
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm text-gray-300">Current Password</label>
+          <div class="relative">
+            <input id="currentPassword" type="password" class="w-full p-3 bg-gray-800 border border-gray-600 text-white rounded-lg pr-10" required>
+            <i class="fas fa-eye absolute right-3 top-3 text-gray-400 cursor-pointer" onclick="toggleVisibility('currentPassword', this)"></i>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm text-gray-300">New Password</label>
+          <div class="relative">
+            <input id="newPassword" type="password" class="w-full p-3 bg-gray-800 border border-gray-600 text-white rounded-lg pr-10" required>
+            <i class="fas fa-eye absolute right-3 top-3 text-gray-400 cursor-pointer" onclick="toggleVisibility('newPassword', this)"></i>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm text-gray-300">Confirm New Password</label>
+          <div class="relative">
+            <input id="confirmPassword" type="password" class="w-full p-3 bg-gray-800 border border-gray-600 text-white rounded-lg pr-10" required>
+            <i class="fas fa-eye absolute right-3 top-3 text-gray-400 cursor-pointer" onclick="toggleVisibility('confirmPassword', this)"></i>
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end space-x-4 mt-6">
+        <button type="button" onclick="closeChangePassword()" class="px-4 py-2 text-gray-400 hover:text-white">Cancel</button>
+        <button type="submit" class="blue-btn text-white px-6 py-2 rounded-lg">Update Password</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openChangePassword(){document.getElementById('changePasswordModal').classList.remove('hidden');}
+function closeChangePassword(){document.getElementById('changePasswordModal').classList.add('hidden');}
+function toggleVisibility(id, el){const i=document.getElementById(id);if(i.type==='password'){i.type='text';el.classList.replace('fa-eye','fa-eye-slash');}else{i.type='password';el.classList.replace('fa-eye-slash','fa-eye');}}
+async function changePassword(e){e.preventDefault();const currentPassword=document.getElementById('currentPassword').value.trim();const newPassword=document.getElementById('newPassword').value.trim();const confirmPassword=document.getElementById('confirmPassword').value.trim();if(newPassword!==confirmPassword){alert('⚠️ Passwords do not match');return;}const email=localStorage.getItem('userEmail');try{const res=await fetch('http://localhost:5000/api/users/change-password/'+email,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({currentPassword,newPassword})});const data=await res.json();if(!res.ok)throw new Error(data.msg||'Failed to change password');alert('✅ Password changed successfully!');closeChangePassword();}catch(err){alert('❌ '+(err.message||'Failed to change password'));}}
+</script>
+</body>
+
+</html>
